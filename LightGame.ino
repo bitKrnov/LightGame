@@ -254,7 +254,11 @@ void playGame1_TargetShooter() {
     if (millis() - lastMoveTime > moveInterval) {
       lastMoveTime = millis();
       targetPos--;
-      if (targetPos < 0) { currentState = STATE_GAME_OVER; return; }
+      if (targetPos < 0) {
+        setButtonLEDs(false, false, false);
+        currentState = STATE_GAME_OVER;
+        return;
+      }
     }
 
     FastLED.clear();
@@ -284,6 +288,7 @@ void playGame1_TargetShooter() {
         targetColor = getColorFromIndex(targetColorIndex);
         delay(100);
       } else {
+        setButtonLEDs(false, false, false);
         currentState = STATE_GAME_OVER;
         return;
       }
@@ -307,7 +312,11 @@ void playGame2_ColorMixer() {
     if (millis() - lastMoveTime > moveInterval) {
       lastMoveTime = millis();
       targetPos--;
-      if (targetPos < 0) { currentState = STATE_GAME_OVER; return; }
+      if (targetPos < 0) {
+        setButtonLEDs(false, false, false);
+        currentState = STATE_GAME_OVER;
+        return;
+      }
     }
 
     FastLED.clear();
@@ -343,8 +352,9 @@ void playGame2_ColorMixer() {
           targetPos = NUM_LEDS - 1;
           targetType = random(0, 6);
           targetColor = getColorFromIndex(targetType);
-          while(getPressedButtonsMask() != 0); // Wait for button release
+          while (getPressedButtonsMask() != 0); // Wait for button release
         } else {
+          setButtonLEDs(false, false, false);
           currentState = STATE_GAME_OVER;
           return;
         }
@@ -365,8 +375,12 @@ void playGame3_ReflexPingPong() {
   while (true) {
     ballPos += ballSpeed;
 
-    if (ballPos <= 0) { currentState = STATE_GAME_OVER; return; }
-    
+    if (ballPos <= 0) {
+      setButtonLEDs(false, false, false);
+      currentState = STATE_GAME_OVER;
+      return;
+    }
+
     // Bounce off the far end of the LED strip and change color
     if (ballPos >= NUM_LEDS - 1 && ballSpeed > 0) {
       ballPos = NUM_LEDS - 1;
@@ -391,6 +405,7 @@ void playGame3_ReflexPingPong() {
         finalScore++;
         while (digitalRead(BTN_RED_PIN) == LOW || digitalRead(BTN_GREEN_PIN) == LOW || digitalRead(BTN_BLUE_PIN) == LOW);
       } else if (ballPos > 4) {
+        setButtonLEDs(false, false, false);
         currentState = STATE_GAME_OVER;
         return;
       }
@@ -445,6 +460,7 @@ void playGame4_SimonSays() {
       FastLED.show();
 
       if (pressed != sequence[i]) {
+        setButtonLEDs(false, false, false);
         currentState = STATE_GAME_OVER;
         return;
       }
@@ -490,6 +506,7 @@ void playGame5_LaserDodger() {
           enemyColorIdx = random(0, 3);
           if (speed > 20) speed -= 2;
         } else {
+          setButtonLEDs(false, false, false);
           currentState = STATE_GAME_OVER;
           return;
         }
@@ -529,6 +546,7 @@ void playGame6_BombDefuse() {
       lastTick = millis();
       bombPos++;
       if (bombPos >= NUM_LEDS) {
+        setButtonLEDs(false, false, false);
         currentState = STATE_GAME_OVER;
         return;
       }
@@ -660,6 +678,7 @@ void playGame7_SpeedDuel() {
           roundCompleted = true;
         } else {
           // Wrong button pressed -> Game Over
+          finalScore = 0;
           setButtonLEDs(false, false, false);
           currentState = STATE_GAME_OVER;
           return;
@@ -823,11 +842,13 @@ void playGame9_TugOfWar() {
     // Check win conditions
     if (pos <= 0) {
       finalScore = 1; // Player 1 wins
+      setButtonLEDs(false, false, false);
       currentState = STATE_GAME_OVER;
       return;
     }
     if (pos >= NUM_LEDS - 1) {
       finalScore = NUM_LEDS; // Player 2 wins
+      setButtonLEDs(false, false, false);
       currentState = STATE_GAME_OVER;
       return;
     }
